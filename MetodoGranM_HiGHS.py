@@ -2,14 +2,19 @@ import numpy as np
 from highspy import Highs, ObjSense
 M = 10000
 objetivo_tipo = "MAX"
-coeficientes_objetivo = [3, 5, 2, 4]
+coeficientes_objetivo = [15.8 , 32.5 , 48.75 , 35.20 , 28.4 , 42.6 , 65.8 , 22.9 , 31.45 , 12.3]
 restricciones = [
     # Ejemplo: 2x1 + 3x2 + x3 + 2x4 <= 20
-    ([2, 3, 1, 2], "<=", 20),
-    ([1, 1, 1, 1], "=", 10),
-    ([3, 2, 4, 1], ">=", 15),
-    ([1, 0, 2, 3], "<=", 12),
-    ([0, 2, 1, 1], ">=", 8),
+    ([2.5 , 3.8 , 4.5 , 3.2 , 1.8 , 4.2 , 5.2 , 2.3 , 2.8 , 0.6], "<=", 30000),
+    ([1.2 , 1.8 , 2.5 , 1.1 , 1.6 , 2.2 , 3.2 , 1.4 , 1.3 , 0.9 ], "<=", 18000),
+    ([0.55 , 0.92 , 1.35 , 1.08 , 0.62 , 1.42 , 1.85 , 0.7 , 0.95 , 0.35 ], "<=", 5000),
+    ([0.95 , 1.45 , 2.05 , 1.65 , 0.85 , 1.95 , 2.45 , 1.15 , 1.35 , 0.55], "<=", 7200),
+    ([0.42 , 0.68 , 0.95 , 0.82 , 0.48 , 0.88 , 1.25 , 0.58 , 0.72 , 0.28], "<=", 3500),
+    ([0 , 0 , 0 , 1 , 1 , 0 , 0 , 0 , 0 , 0], ">=", 1500),
+    ([0 , 0 , 1 , 0 , 0 , 0 , 0 , 0 , 0 , 0], ">=", 800),
+    ([0 , 0 , 0 , 0 , 0 , 1 , 0 , 0 , 0 , 0], "<=", 1200),
+    ([1 , 1 , 1 , 0 , 0 , 0 , 1 , 1 , 0 , 0], "<=", 6000),
+    ([2.5 , 3.2 , -2.0 , 1.8 , 0 , 0 , -1.5 , 2.2 , 0 , 0], "<=", 4000),
 ]
 num_vars_decision = len(coeficientes_objetivo)
 num_restricciones = len(restricciones)
@@ -183,7 +188,14 @@ if num_artificiales > 0:
 
 print(f"\nVERIFICACIÓN DE RESTRICCIONES:")
 for i, (coefs, tipo, rhs) in enumerate(restricciones):
-    suma = sum(coefs[j] * solucion.col_value[j] for j in range(num_vars_decision))
+    # Asegurarse de que coefs tenga la longitud correcta
+    if len(coefs) < num_vars_decision:
+        # Si es más corta, extender con ceros
+        coefs_completos = list(coefs) + [0] * (num_vars_decision - len(coefs))
+    else:
+        coefs_completos = coefs
+    
+    suma = sum(coefs_completos[j] * solucion.col_value[j] for j in range(num_vars_decision))
     
     if tipo == "<=":
         cumple = suma <= rhs + 0.001
@@ -195,5 +207,3 @@ for i, (coefs, tipo, rhs) in enumerate(restricciones):
         cumple = suma >= rhs - 0.001
         simbolo = ">="
     print(f"  R{i+1}: {suma:.4f} {simbolo} {rhs}  {'✓' if cumple else '✗'}")
-
-print("=" * 60)
